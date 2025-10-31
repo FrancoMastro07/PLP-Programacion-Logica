@@ -8,7 +8,11 @@ matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).
 matriz(F, C, M) :- length(M, F), matrizElems(C, M).
 
 % Ejercicio 2
-replicar(X, N, L) :- completar("Ejercicio 2").
+
+replicarRec(X, N, []).
+replicarRec(X, N, [L|LS]) :- L = X, replicarRec(X, N, LS).
+
+replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).
 
 % Ejercicio 3
 transponer(_, _) :- completar("Ejercicio 3").
