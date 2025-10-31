@@ -1,7 +1,11 @@
 
 
 % Ejercicio 1
-matriz(F, C, M) :- completar("Ejercicio 1").
+
+matrizElems(C, [M]) :- length(M, C).
+matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).
+ 
+matriz(F, C, M) :- length(M, F), matrizElems(C, M).
 
 % Ejercicio 2
 replicar(X, N, L) :- completar("Ejercicio 2").
