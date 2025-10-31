@@ -2,20 +2,29 @@
 
 % Ejercicio 1
 
-matrizElems(C, [M]) :- length(M, C).
-matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).
+matrizElems(C, [M]) :- length(M, C).                                 
+matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).         %para que cada elemento de la lista tenga la longitud de la columna
  
-matriz(F, C, M) :- length(M, F), matrizElems(C, M).
+matriz(F, C, M) :- length(M, F), matrizElems(C, M).         %hace que M tenga la longitud de la fila pasada por parametro y despues lo hace para sus elementos con la longitud de la columna
 
 % Ejercicio 2
 
-replicarRec(X, N, []).
-replicarRec(X, N, [L|LS]) :- L = X, replicarRec(X, N, LS).
+replicarRec(X, N, []). 
+replicarRec(X, N, [L|LS]) :- L = X, replicarRec(X, N, LS).     %fijo el valor de cada elemento de la lista
 
-replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).
+replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).    %declaro que la matriz va a tener la longitud L, y despues hago recursion para fijar el valor de cada elemento de la lista
 
 % Ejercicio 3
-transponer(_, _) :- completar("Ejercicio 3").
+
+armarListas([], _, _, _).
+armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X2), X2 = X1, C2N is C2+1, armarListas(MS, MT, C1, C2N).       %armo las listas para cada indice de la matriz, agarro un indice y me fijo su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
+
+fixArmarListas(M, MT, C) :- length(M, C1), length(MT, C1), armarListas(M, MT, C, 0).      %soluciona la forma en la que se imprime la lista en armarlistas
+
+armarMatriz(_, [], C, C).
+armarMatriz(M, [MT|MTS], C1, C2) :- fixArmarListas(M, MT, C1), C1N is C1 + 1, armarMatriz(M, MTS, C1N, C2).        %armo la matriz nueva usando fixArmarListas para cada indice y hago recursion hasta que el indice sea igual a la longitud pasada por parametro
+
+transponer(M, MT) :- nth0(0, M, X), length(X, C), armarMatriz(M, MT, 0, C).         %envio a un predicado auxiliar las matrices con el indice 0 y la longitud calculada de las columnas de la matriz M
 
 % Predicado dado armarNono/3
 armarNono(RF, RC, nono(M, RS)) :-
