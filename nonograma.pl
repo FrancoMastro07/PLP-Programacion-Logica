@@ -40,7 +40,11 @@ zipR([], [], []).
 zipR([R|RT], [L|LT], [r(R,L)|T]) :- zipR(RT, LT, T).
 
 % Ejercicio 4
-pintadasValidas(_) :- completar("Ejercicio 4").
+pintadasValidas(r([],L)) :- replicarRec("o",length(L,N),L).
+pintadasValidas(r(R|RS,L|LS)) :- length(L,N), crearFila(R,N,L).
+
+crearFila(_,_,[]).
+crearFila(R,N,"x"|LS) :- R > 0, N is N - 1, crearFila(R,N,LS).
 
 % Ejercicio 5
 resolverNaive(_) :-  completar("Ejercicio 5").
