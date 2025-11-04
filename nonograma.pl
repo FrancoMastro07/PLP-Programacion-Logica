@@ -17,7 +17,7 @@ replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).    %declaro que la matr
 % Ejercicio 3
 
 armarListas([], _, _, _).
-armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X2), X2 = X1, C2N is C2+1, armarListas(MS, MT, C1, C2N).       %armo las listas para cada indice de la matriz, agarro un indice y me fijo su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
+armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarListas(MS, MT, C1, C2N).       %armo las listas para cada indice de la matriz, agarro un indice y me fijo su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
 
 fixArmarListas(M, MT, C) :- length(M, C1), length(MT, C1), armarListas(M, MT, C, 0).      %soluciona la forma en la que se imprime la lista en armarlistas
 
@@ -42,17 +42,17 @@ zipR([R|RT], [L|LT], [r(R,L)|T]) :- zipR(RT, LT, T).
 % Ejercicio 4
 
 pintar(L, L, 0).
-pintar(['x'|L],RL,C) :- C > 0, C1 is C-1, pintar(L,RL,C1). 
+pintar(['x'|L],RL,C) :- C > 0, C1 is C-1, pintar(L,RL,C1).        %con pintar definimos la cantidad de x que tienen que ir seguidos
 
 crearEspacio([X|XL],[X|XL]).
-crearEspacio(['o'|L], RL):- crearEspacio(L,RL).
-
-crearFila(R, [], L) :- crearEspacio(L,L1), pintar(L1,L2,R), replicar('o',_,L2).
-crearFila(R, [R2|RS], L) :- crearEspacio(L,L1), pintar(L1,L2,R), append(['o'], L3, L2), crearFila(R2, RS, L3).
+crearEspacio(['o'|L], RL) :- crearEspacio(L,RL).         %con crearEspacio tomamos la restriccion de los espacios que tiene que haber al inicio o puede no haber
+ 
+crearFila(R, [], L) :- crearEspacio(L,L1), pintar(L1,L2,R), replicar('o',_,L2).     %con una sola restriccion creamos el espacio, definimos las x y replicamos las 'o' para el espacio que queda   
+crearFila(R, [R2|RS], L) :- crearEspacio(L,L1), pintar(L1,L2,R), append(['o'], L3, L2), crearFila(R2, RS, L3).    %con mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
 
 pintadasValidas(r([],[])).
-pintadasValidas(r([],L)) :- length(L,N), replicar('o',N,L).
-pintadasValidas(r([R|RS],L)) :- crearFila(R,RS,L).
+pintadasValidas(r([],L)) :- length(L,N), replicar('o',N,L).      %sin restricciones solo pintamos 'o'
+pintadasValidas(r([R|RS],L)) :- crearFila(R,RS,L).           %con 1 o mas restricciones llamamos a crearFila
 
 % Ejercicio 5
 resolverNaive(_) :-  completar("Ejercicio 5").
