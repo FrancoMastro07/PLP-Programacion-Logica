@@ -61,10 +61,13 @@ resolverNaive(_) :-  completar("Ejercicio 5").
 
 todasLasSoluciones(r(R, L), LSol) :- length(L, N), findall(Sol, (length(Sol, N), pintadasValidas(r(R, Sol))), LSol).   %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
 
-pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).      %primero busco todas las soluciones, luego le aplico la combinaciones a esa lista
+aplicarCombinar([], [], []).
+aplicarCombinar([S1|S1S], [S2|S2S], [S3|S3S]) :- combinarCelda(S1, S2, S3), aplicarCombinar(S1S, S2S, S3S).      %agarro dos soluciones y le aplico combinar en todas sus celdas
 
 combinaciones([S], S).
-combinaciones([S1,S2|SS], RESF) :- maplist(combinarCelda, S1, S2, RESP), combinaciones([RESP|SS], RESF).       %agarro dos soluciones y aplico mapList a las dos, el resultado se lo aplico a las soluciones que restan, si no quedan soluciones significa que es la valida
+combinaciones([S1,S2|SS], RESF) :- aplicarCombinar(S1, S2, S3), combinaciones([S3|SS], RESF).       %agarro dos soluciones y uso combinarCelda para las dos, el resultado se lo aplico a las soluciones que restan, si no quedan soluciones significa que es la valida
+
+pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).      %primero busco todas las soluciones, luego le aplico la combinaciones a esa lista
 
 % Predicado dado combinarCelda/3
 combinarCelda(A, B, _) :- var(A), var(B).
