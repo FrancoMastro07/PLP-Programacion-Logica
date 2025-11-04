@@ -10,7 +10,7 @@ matriz(F, C, M) :- length(M, F), matrizElems(C, M).         %hace que M tenga la
 % Ejercicio 2
 
 replicarRec(X, N, []). 
-replicarRec(X, N, [L|LS]) :- L = X, replicarRec(X, N, LS).     %fijo el valor de cada elemento de la lista
+replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).     %fijo el valor de cada elemento de la lista
 
 replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).    %declaro que la matriz va a tener la longitud L, y despues hago recursion para fijar el valor de cada elemento de la lista
 
@@ -47,8 +47,8 @@ pintar(['x'|L],RL,C) :- C > 0, C1 is C-1, pintar(L,RL,C1).        %con pintar de
 crearEspacio([X|XL],[X|XL]).
 crearEspacio(['o'|L], RL) :- crearEspacio(L,RL).         %con crearEspacio tomamos la restriccion de los espacios que tiene que haber al inicio o puede no haber
  
-crearFila(R, [], L) :- crearEspacio(L,L1), pintar(L1,L2,R), replicar('o',_,L2).     %con una sola restriccion creamos el espacio, definimos las x y replicamos las 'o' para el espacio que queda   
-crearFila(R, [R2|RS], L) :- crearEspacio(L,L1), pintar(L1,L2,R), append(['o'], L3, L2), crearFila(R2, RS, L3).    %con mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
+crearFila(R, [], L) :- crearEspacio(L,L1), pintar(L1,L2,R), replicar('o',_,L2).     %en el caso base creamos el espacio, definimos las x y replicamos las 'o' para el espacio que queda   
+crearFila(R, [R2|RS], L) :- crearEspacio(L,L1), pintar(L1,L2,R), append(['o'], L3, L2), crearFila(R2, RS, L3).    %con una o mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
 
 pintadasValidas(r([],[])).
 pintadasValidas(r([],L)) :- length(L,N), replicar('o',N,L).      %sin restricciones solo pintamos 'o'
@@ -58,7 +58,13 @@ pintadasValidas(r([R|RS],L)) :- crearFila(R,RS,L).           %con 1 o mas restri
 resolverNaive(_) :-  completar("Ejercicio 5").
 
 % Ejercicio 6
-pintarObligatorias(_) :- completar("Ejercicio 6").
+
+todasLasSoluciones(r(R, L), LSol) :- length(L, N), findall(Sol, (length(Sol, N), pintadasValidas(r(R, Sol))), LSol).   %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
+
+pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).      %primero busco todas las soluciones, luego le aplico la combinaciones a esa lista
+
+combinaciones([S], S).
+combinaciones([S1,S2|SS], RESF) :- maplist(combinarCelda, S1, S2, RESP), combinaciones([RESP|SS], RESF).       %agarro dos soluciones y aplico mapList a las dos, el resultado se lo aplico a las soluciones que restan, si no quedan soluciones significa que es la valida
 
 % Predicado dado combinarCelda/3
 combinarCelda(A, B, _) :- var(A), var(B).
