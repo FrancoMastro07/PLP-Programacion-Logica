@@ -40,20 +40,19 @@ zipR([], [], []).
 zipR([R|RT], [L|LT], [r(R,L)|T]) :- zipR(RT, LT, T).
 
 % Ejercicio 4
+
+pintar(L, L, 0).
+pintar(['x'|L],RL,C) :- C > 0, C1 is C-1, pintar(L,RL,C1). 
+
+crearEspacio([X|XL],[X|XL]).
+crearEspacio(['o'|L], RL):- crearEspacio(L,RL).
+
+crearFila(R, [], L) :- crearEspacio(L,L1), pintar(L1,L2,R), replicar('o',_,L2).
+crearFila(R, [R2|RS], L) :- crearEspacio(L,L1), pintar(L1,L2,R), append(['o'], L3, L2), crearFila(R2, RS, L3).
+
 pintadasValidas(r([],[])).
 pintadasValidas(r([],L)) :- length(L,N), replicar('o',N,L).
 pintadasValidas(r([R|RS],L)) :- crearFila(R,RS,L).
-
-crearFila(R,[],L) :- crearEspacio(L,L1), pintar(L1,L2,R), replicar(o,_,L2).
-crearFila(R,[R2|RS],L) :- crearEspacio(L,L1), pintar(L1,L2,R), salto(L2,L3), crearFila(R2,RS,L3).
-
-salto(['o'|L],L).
-
-crearEspacio(L,L).
-crearEspacio(['o'|L],RL):- crearEspacio(L,RL).
-
-pintar(L,L,0).
-pintar(['x'|L],RL,N) :- N > 0, N1 is N-1, pintar(L,RL,N1). 
 
 % Ejercicio 5
 resolverNaive(_) :-  completar("Ejercicio 5").
