@@ -41,14 +41,12 @@ zipR([R|RT], [L|LT], [r(R,L)|T]) :- zipR(RT, LT, T).
 
 % Ejercicio 4
 
-pintar(L, L, 0).
-pintar(['x'|L],RL,C) :- C > 0, C1 is C-1, pintar(L,RL,C1).        %con pintar definimos la cantidad de x que tienen que ir seguidos
+pintar(L, C, R1) :- replicar('x', C, R2), append(R2, R1, L).
 
-crearEspacio([X|XL],[X|XL]).
-crearEspacio(['o'|L], RL) :- crearEspacio(L,RL).         %con crearEspacio tomamos la restriccion de los espacios que tiene que haber al inicio o puede no haber
+crearEspacio(L, RL) :- length(L, N), between(0, N, X), replicar('o', X, R), append(R, RL, L).
  
-crearFila(R, [], L) :- crearEspacio(L,L1), pintar(L1,L2,R), replicar('o',_,L2).     %en el caso base creamos el espacio, definimos las x y replicamos las 'o' para el espacio que queda   
-crearFila(R, [R2|RS], L) :- crearEspacio(L,L1), pintar(L1,L2,R), append(['o'], L3, L2), crearFila(R2, RS, L3).    %con una o mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
+crearFila(R, [], L) :- crearEspacio(L,L1), pintar(L1,R,L2), replicar('o',_,L2).     %en el caso base creamos el espacio, definimos las x y replicamos las 'o' para el espacio que queda   
+crearFila(R, [R2|RS], L) :- crearEspacio(L,L1), pintar(L1,R,L2), append(['o'], L3, L2), crearFila(R2, RS, L3).    %con una o mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
 
 pintadasValidas(r([],[])).
 pintadasValidas(r([],L)) :- length(L,N), replicar('o',N,L).      %sin restricciones solo pintamos 'o'
