@@ -101,7 +101,7 @@ restriccionConMenosLibres(_, _) :- completar("Ejercicio 8").
 resolverDeduciendo(NN) :- completar("Ejercicio 9").
 
 % Ejercicio 10
-solucionUnica(NN) :- completar("Ejercicio 10").
+solucionUnica(NN) :- findall(Sol, resolverDeduciendo(NN), LSol), length(LSol, 1).    %con findall buscas todas las soluciones y las guardas en LSol, si su longitud es 1 sabemos que la solucion es unica
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              %
