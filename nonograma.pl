@@ -53,7 +53,9 @@ pintadasValidas(r([],L)) :- length(L,N), replicar('o',N,L).      %sin restriccio
 pintadasValidas(r([R|RS],L)) :- crearFila(R,RS,L).           %con 1 o mas restricciones llamamos a crearFila
 
 % Ejercicio 5
-resolverNaive(_) :-  completar("Ejercicio 5").
+
+resolverNaive(nono(M, [])).
+resolverNaive(nono(M, [R|RS])) :- pintadasValidas(R), resolverNaive(nono(M, RS)).       %resolves el nonograma usando pintadasValidas con cada restriccion
 
 % Ejercicio 6
 
