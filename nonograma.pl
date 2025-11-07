@@ -9,7 +9,7 @@ matriz(F, C, M) :- length(M, F), matrizElems(C, M).         %hace que M tenga la
 
 % Ejercicio 2
 
-replicarRec(X, N, []). 
+replicarRec(_, _, []). 
 replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).     %fijo el valor de cada elemento de la lista
 
 replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).    %declaro que la matriz va a tener la longitud L, y despues hago recursion para fijar el valor de cada elemento de la lista
@@ -54,7 +54,7 @@ pintadasValidas(r([R|RS], L)) :- crearFila(R, RS, L).           %con 1 o mas res
 
 % Ejercicio 5
 
-resolverNaive(nono(M, [])).
+resolverNaive(nono(_, [])).
 resolverNaive(nono(M, [R|RS])) :- pintadasValidas(R), resolverNaive(nono(M, RS)).       %resolves el nonograma usando pintadasValidas con cada restriccion
 
 % Ejercicio 6
@@ -77,7 +77,7 @@ combinarCelda(A, B, A) :- nonvar(A), nonvar(B), A = B.
 combinarCelda(A, B, _) :- nonvar(A), nonvar(B), A \== B.
 
 % Ejercicio 7
-deducir1Pasada(nono(_,r([],[]))) :- !.
+deducir1Pasada(nono(_,[])).
 deducir1Pasada(nono(_,[r(R,L)|RS])) :- pintarObligatorias(r(R,L)), deducir1Pasada(nono(_,RS)).
 
 % Predicado dado
