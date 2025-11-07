@@ -78,7 +78,7 @@ combinarCelda(A, B, _) :- nonvar(A), nonvar(B), A \== B.
 
 % Ejercicio 7
 deducir1Pasada(nono(_,[])).
-deducir1Pasada(nono(M,[r(R,L)|RS])) :- pintarObligatorias(r(R,L)), deducir1Pasada(nono(M,RS)).
+deducir1Pasada(nono(M,[r(R,L)|RS])) :- pintarObligatorias(r(R,L)), deducir1Pasada(nono(M,RS)).     %aplicas pintarObligatorias a cada restriccion
 
 % Predicado dado
 cantidadVariablesLibres(T, N) :- term_variables(T, LV), length(LV, N).
