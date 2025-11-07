@@ -59,7 +59,7 @@ resolverNaive(nono(M, [R|RS])) :- pintadasValidas(R), resolverNaive(nono(M, RS))
 
 % Ejercicio 6
 
-todasLasSoluciones(r(R, L), LSol) :- length(L, N), findall(Sol, (length(Sol, N), pintadasValidas(r(R, Sol))), LSol).   %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
+todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).   %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
 
 aplicarCombinar([], [], []).
 aplicarCombinar([S1|S1S], [S2|S2S], [S3|S3S]) :- combinarCelda(S1, S2, S3), aplicarCombinar(S1S, S2S, S3S).      %agarro dos soluciones y le aplico combinar en todas sus celdas
@@ -78,7 +78,7 @@ combinarCelda(A, B, _) :- nonvar(A), nonvar(B), A \== B.
 
 % Ejercicio 7
 deducir1Pasada(nono(_,[])).
-deducir1Pasada(nono(_,[r(R,L)|RS])) :- pintarObligatorias(r(R,L)), deducir1Pasada(nono(_,RS)).
+deducir1Pasada(nono(M,[r(R,L)|RS])) :- pintarObligatorias(r(R,L)), deducir1Pasada(nono(M,RS)).
 
 % Predicado dado
 cantidadVariablesLibres(T, N) :- term_variables(T, LV), length(LV, N).
