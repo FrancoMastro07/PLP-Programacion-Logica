@@ -97,7 +97,7 @@ deducirVariasPasadasCont(NN, A, B) :- A =\= B, deducirVariasPasadas(NN).
 
 % Ejercicio 8
 % Usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R: 
-% "No existe otra restricción RML2 (distinta a RML) que pertenezca a RS, tal que, la cantidad de variables
+% "No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables
 % libres N2 de RML2 sea mayor que 0 y menor a N".
 restriccionConMenosLibres(NN, RML) :- 
 	NN = nono(_, RS),
@@ -107,7 +107,50 @@ restriccionConMenosLibres(NN, RML) :-
 	not((member(RML2, RS), RML2 \= RML, (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
 
 % Ejercicio 9
-resolverDeduciendo(NN) :- completar("Ejercicio 9").
+
+% Dada una R devuelve RF o RC dependendo si R afecta a las filas o a las columnas.
+restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-
+	length(M, N),
+	length(RF, N),
+	append(RF, RC, RS),
+	member(R, RF),  % Si es una fila, afecta a las columnas.
+	RAfectadas = RC.
+restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-
+	length(M, N),
+	length(RF, N),
+	append(RF, RC, RS),
+	member(R, RC), % Si es una columna, afecta a las filas.
+	RAfectadas = RF.
+
+% Devuelve True si R tiene por lo menos una pintada válida.
+restrTieneSol(R) :- 
+	pintadasValidas(R), 
+	!.
+% Devuelve True si todas las restricciones afectadas por R tienen al menos una solución posible.
+comprobarConsistencia(nono(M, RS), R) :-
+	restriccionesAfectadas(nono(M, RS), R, RAfectadas),
+	not((member(R2, RAfectadas), not(restrTieneSol(R2)))). % "No existe R2 que pertenezca a RAfectadas tal que R2 no tenga solución".
+
+% Resuelve el NN.
+% Caso base: NN no tiene celdas no instanciadas.
+resolverDeduciendo(NN) :-
+	deducirVariasPasadas(NN),
+	cantidadVariablesLibres(NN, N),
+	N = 0.
+
+% Caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver.
+resolverDeduciendo(NN) :- 
+	NN = nono(M, RS),
+	deducirVariasPasadas(NN), 
+	cantidadVariablesLibres(NN, N),
+	N \= 0,
+	restriccionConMenosLibres(NN, RML),
+	RML = (r(Restr, Celdas)),
+	pintadasValidas(r(Restr, Celdas)),
+	comprobarConsistencia(NN, RML),
+	deducirVariasPasadas(NN),
+	resolverDeduciendo(NN).
+
 
 % Ejercicio 10
 solucionUnica(NN) :- findall(Sol, resolverDeduciendo(NN), LSol), length(LSol, 1).    %con findall buscas todas las soluciones y las guardas en LSol, si su longitud es 1 sabemos que la solucion es unica
