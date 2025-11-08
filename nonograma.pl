@@ -96,7 +96,15 @@ deducirVariasPasadasCont(_, A, A). % Si VI = VF entonces no hubo más cambios y 
 deducirVariasPasadasCont(NN, A, B) :- A =\= B, deducirVariasPasadas(NN).
 
 % Ejercicio 8
-restriccionConMenosLibres(_, _) :- completar("Ejercicio 8").
+% Usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R: 
+% "No existe otra restricción RML2 (distinta a RML) que pertenezca a RS, tal que, la cantidad de variables
+% libres N2 de RML2 sea mayor que 0 y menor a N".
+restriccionConMenosLibres(NN, RML) :- 
+	NN = nono(_, RS),
+	member(RML, RS), 
+	cantidadVariablesLibres(RML, N),
+	N > 0,
+	not((member(RML2, RS), RML2 \= RML, (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
 
 % Ejercicio 9
 resolverDeduciendo(NN) :- completar("Ejercicio 9").
