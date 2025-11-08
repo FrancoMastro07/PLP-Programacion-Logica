@@ -1,21 +1,18 @@
 
 
 % Ejercicio 1
-
 matrizElems(C, [M]) :- length(M, C).                                 
 matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).         %para que cada elemento de la lista tenga la longitud de la columna
  
 matriz(F, C, M) :- length(M, F), matrizElems(C, M).         %hace que M tenga la longitud de la fila pasada por parametro y despues lo hace para sus elementos con la longitud de la columna
 
 % Ejercicio 2
-
 replicarRec(_, _, []). 
 replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).     %fijo el valor de cada elemento de la lista
 
 replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).    %declaro que la matriz va a tener la longitud L, y despues hago recursion para fijar el valor de cada elemento de la lista
 
 % Ejercicio 3
-
 armarListas([], _, _, _).
 armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarListas(MS, MT, C1, C2N).       %armo las listas para cada indice de la matriz, agarro un indice y me fijo su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
 
@@ -40,7 +37,6 @@ zipR([], [], []).
 zipR([R|RT], [L|LT], [r(R,L)|T]) :- zipR(RT, LT, T).
 
 % Ejercicio 4
-
 pintar(L, C, R1) :- replicar('x', C, R2), append(R2, R1, L).        %replicas x la cantidad de veces que te deje C, ya que el resultado debe pertenecer al primer subconjunto de L
 
 crearEspacio(L, RL) :- length(L, N), between(0, N, X), replicar('o', X, R), append(R, RL, L).   %generas un numero entre 0 y la longitud de la lista, replicar los espacios, y el resultado es el primer subconjunto de la lista, todo para crear los posibles espacios que pueden ir antes de una restriccion
@@ -53,12 +49,10 @@ pintadasValidas(r([], L)) :- length(L, N), replicar('o', N, L).      %sin restri
 pintadasValidas(r([R|RS], L)) :- crearFila(R, RS, L).           %con 1 o mas restricciones llamamos a crearFila
 
 % Ejercicio 5
-
 resolverNaive(nono(_, [])).
 resolverNaive(nono(M, [R|RS])) :- pintadasValidas(R), resolverNaive(nono(M, RS)).       %resolves el nonograma usando pintadasValidas con cada restriccion
 
 % Ejercicio 6
-
 todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).   %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
 
 aplicarCombinar([], [], []).
@@ -96,50 +90,44 @@ deducirVariasPasadasCont(_, A, A). % Si VI = VF entonces no hubo más cambios y 
 deducirVariasPasadasCont(NN, A, B) :- A =\= B, deducirVariasPasadas(NN).
 
 % Ejercicio 8
-% Usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R: 
-% "No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables
-% libres N2 de RML2 sea mayor que 0 y menor a N".
-restriccionConMenosLibres(NN, RML) :- 
-	NN = nono(_, RS),
-	member(RML, RS), 
+restriccionConMenosLibres(NN, RML) :-               % usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R: 
+	NN = nono(_, RS),                               % "No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables
+	member(RML, RS),                                % libres N2 de RML2 sea mayor que 0 y menor a N".
 	cantidadVariablesLibres(RML, N),
 	N > 0,
 	not((member(RML2, RS), RML2 \= RML, (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
 
 % Ejercicio 9
-
-% Dada una R devuelve RF o RC dependendo si R afecta a las filas o a las columnas.
-restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-
+restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-          %dada una R devuelve RF o RC dependendo si R afecta a las filas o a las columnas.
 	length(M, N),
 	length(RF, N),
 	append(RF, RC, RS),
-	member(R, RF),  % Si es una fila, afecta a las columnas.
+	member(R, RF),  %si es una fila, afecta a las columnas.
 	RAfectadas = RC.
 restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-
 	length(M, N),
 	length(RF, N),
 	append(RF, RC, RS),
-	member(R, RC), % Si es una columna, afecta a las filas.
+	member(R, RC), %si es una columna, afecta a las filas.
 	RAfectadas = RF.
 
-% Devuelve True si R tiene por lo menos una pintada válida.
-restrTieneSol(R) :- 
-	pintadasValidas(R), 
-	!.
-% Devuelve True si todas las restricciones afectadas por R tienen al menos una solución posible.
-comprobarConsistencia(nono(M, RS), R) :-
-	restriccionesAfectadas(nono(M, RS), R, RAfectadas),
-	not((member(R2, RAfectadas), not(restrTieneSol(R2)))). % "No existe R2 que pertenezca a RAfectadas tal que R2 no tenga solución".
 
-% Resuelve el NN.
-% Caso base: NN no tiene celdas no instanciadas.
-resolverDeduciendo(NN) :-
-	deducirVariasPasadas(NN),
+restrTieneSol(R) :- pintadasValidas(R), !.        %devuelve True si R tiene por lo menos una pintada válida.
+
+
+comprobarConsistencia(nono(M, RS), R) :-              %devuelve True si todas las restricciones afectadas por R tienen al menos una solución posible.
+    restriccionesAfectadas(nono(M, RS), R, RAfectadas),
+	not((member(R2, RAfectadas), not(restrTieneSol(R2)))). %"No existe R2 que pertenezca a RAfectadas tal que R2 no tenga solución".
+
+
+
+resolverDeduciendo(NN) :-                  %resuelve el NN.
+	deducirVariasPasadas(NN),              %caso base: NN no tiene celdas no instanciadas.
 	cantidadVariablesLibres(NN, N),
 	N = 0.
 
-% Caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver.
-resolverDeduciendo(NN) :- 
+
+resolverDeduciendo(NN) :-         %caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver.
 	NN = nono(M, RS),
 	deducirVariasPasadas(NN), 
 	cantidadVariablesLibres(NN, N),
