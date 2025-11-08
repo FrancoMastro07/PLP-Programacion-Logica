@@ -102,30 +102,26 @@ restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-          %dada una R devue
 	length(M, N),
 	length(RF, N),
 	append(RF, RC, RS),
-	member(R, RF),  %si es una fila, afecta a las columnas
+	member(R, RF),               %si es una fila, afecta a las columnas
 	RAfectadas = RC.
+
 restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-
 	length(M, N),
 	length(RF, N),
 	append(RF, RC, RS),
-	member(R, RC), %si es una columna, afecta a las filas
+	member(R, RC),              %si es una columna, afecta a las filas
 	RAfectadas = RF.
 
-
 restrTieneSol(R) :- pintadasValidas(R), !.        %devuelve True si R tiene por lo menos una pintada válida
-
 
 comprobarConsistencia(nono(M, RS), R) :-              %devuelve True si todas las restricciones afectadas por R tienen al menos una solución posible
     restriccionesAfectadas(nono(M, RS), R, RAfectadas),
 	not((member(R2, RAfectadas), not(restrTieneSol(R2)))). %"No existe R2 que pertenezca a RAfectadas tal que R2 no tenga solución"
 
-
-
 resolverDeduciendoAux(NN) :-                  %resuelve el NN.
 	deducirVariasPasadas(NN),              %caso base: NN no tiene celdas no instanciadas
 	cantidadVariablesLibres(NN, N),
 	N = 0.
-
 
 resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver
 	NN = nono(M, RS),
@@ -139,13 +135,10 @@ resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después
 	deducirVariasPasadas(NN),
 	resolverDeduciendoAux(NN).
 
-% Elimina las soluciones repetidas.
-resolverDeduciendo(NN) :-
-	setof(NN, resolverDeduciendoAux(NN), Soluciones),
-	member(NN, Soluciones).
+resolverDeduciendo(NN) :- setof(NN, resolverDeduciendoAux(NN), Soluciones), member(NN, Soluciones).  %elimina las soluciones repetidas.
 
 % Ejercicio 10
-solucionUnica(NN) :- findall(Sol, resolverDeduciendo(NN), LSol), length(LSol, 1).    %con findall buscas todas las soluciones y las guardas en LSol, si su longitud es 1 sabemos que la solucion es unica
+solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1).    %con findall buscas todas las soluciones y las guardas en LSol, si su longitud es 1 sabemos que la solucion es unica
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              %
