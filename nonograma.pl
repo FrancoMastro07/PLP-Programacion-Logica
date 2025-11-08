@@ -121,24 +121,28 @@ comprobarConsistencia(nono(M, RS), R) :-              %devuelve True si todas la
 
 
 
-resolverDeduciendo(NN) :-                  %resuelve el NN.
+resolverDeduciendoAux(NN) :-                  %resuelve el NN.
 	deducirVariasPasadas(NN),              %caso base: NN no tiene celdas no instanciadas
 	cantidadVariablesLibres(NN, N),
 	N = 0.
 
 
-resolverDeduciendo(NN) :-         %caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver
+resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver
 	NN = nono(M, RS),
 	deducirVariasPasadas(NN), 
 	cantidadVariablesLibres(NN, N),
 	N \= 0,
-	restriccionConMenosLibres(NN, RML),
+	restriccionConMenosLibres(NN, RML), !,
 	RML = (r(Restr, Celdas)),
 	pintadasValidas(r(Restr, Celdas)),
 	comprobarConsistencia(NN, RML),
 	deducirVariasPasadas(NN),
-	resolverDeduciendo(NN).
+	resolverDeduciendoAux(NN).
 
+% Elimina las soluciones repetidas.
+resolverDeduciendo(NN) :-
+	setof(NN, resolverDeduciendoAux(NN), Soluciones),
+	member(NN, Soluciones).
 
 % Ejercicio 10
 solucionUnica(NN) :- findall(Sol, resolverDeduciendo(NN), LSol), length(LSol, 1).    %con findall buscas todas las soluciones y las guardas en LSol, si su longitud es 1 sabemos que la solucion es unica
