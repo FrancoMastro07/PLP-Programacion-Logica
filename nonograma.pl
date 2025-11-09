@@ -8,20 +8,20 @@ matriz(F, C, M) :- length(M, F), matrizElems(C, M).  %hace que M tenga la longit
 
 % Ejercicio 2
 replicarRec(_, _, []).
-replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).  %fijo el valor de cada elemento de la lista
+replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).  %fijamos el valor de cada elemento de la lista
 
-replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).   %declaro que la matriz va a tener la longitud L, y despues hago recursion para fijar el valor de cada elemento de una lista
+replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).   %declaramos que la matriz va a tener la longitud L, y despues hacemos recursion para fijar el valor de cada elemento de una lista
 
 % Ejercicio 3
 armarListas([],_, _, _).
-armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarListas(MS, MT, C1, C2N).    %armo las listas para cada indice de la matriz, agarro un indice y me fijo su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
+armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarListas(MS, MT, C1, C2N).    %armamos las listas para cada indice de la matriz, agarramos un indice y fijamos su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
 
 fixArmarListas(M, MT, C) :- length(M, C1), length(MT, C1), armarListas(M, MT, C, 0).  %soluciona la forma en la que se imprime la lista en armarListas
 
 armarMatriz(_, [], C, C).
-armarMatriz(M, [MT|MTS], C1, C2) :- fixArmarListas(M, MT, C1), C1N is C1+1, armarMatriz(M, MTS, C1N, C2).   %armo la matriz nueva usando fixArmarListas para cada indice y hago recursion hasta que el indice sea igual a la longitud pasada por parametro
+armarMatriz(M, [MT|MTS], C1, C2) :- fixArmarListas(M, MT, C1), C1N is C1+1, armarMatriz(M, MTS, C1N, C2).   %armamos la matriz nueva usando fixArmarListas para cada indice y hacemos recursion hasta que el indice sea igual a la longitud pasada por parametro
 
-transponer(M, MT) :- nth0(0, M, X), length(X, C), armarMatriz(M, MT, 0, C).   %envio a un predicado auxiliar las matrices con el indice 0 y la longitud calculada de las columnas de la matriz M
+transponer(M, MT) :- nth0(0, M, X), length(X, C), armarMatriz(M, MT, 0, C).   %enviamos a un predicado auxiliar las matrices con el indice 0 y la longitud calculada de las columnas de la matriz M
 
 % Predicado dado armarNono/3
 armarNono(RF, RC, nono(M, RS)) :-
@@ -53,15 +53,15 @@ resolverNaive(nono(_, [])).
 resolverNaive(nono(M, [R|RS])) :- pintadasValidas(R), resolverNaive(nono(M, RS)).       %resolves el nonograma usando pintadasValidas con cada restriccion
 
 % Ejercicio 6
-todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).  %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
+todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).  %tenemos en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
 
 aplicarCombinar([], [], []).
-aplicarCombinar([S1|S1S], [S2|S2S], [S3|S3S]) :- combinarCelda(S1, S2, S3), aplicarCombinar(S1S, S2S, S3S).  %agarro dos soluciones y le aplico combinar en todas sus celdas
+aplicarCombinar([S1|S1S], [S2|S2S], [S3|S3S]) :- combinarCelda(S1, S2, S3), aplicarCombinar(S1S, S2S, S3S).  %agarramos dos soluciones y aplicamos combinar en todas sus celdas
 
 combinaciones([S], S).
-combinaciones([S1,S2|SS], RESF) :- aplicarCombinar(S1, S2, S3), combinaciones([S3|SS], RESF).   %agarro dos soluciones y uso combinarCelda para las dos, el resultado se lo aplico a las soluciones que restan, si no quedan soluciones significa que es la valida
+combinaciones([S1,S2|SS], RESF) :- aplicarCombinar(S1, S2, S3), combinaciones([S3|SS], RESF).   %agarramos dos soluciones y usamos combinarCelda para las dos, el resultado se lo aplicamos a las soluciones que restan, si no quedan soluciones significa que es la valida
 
-pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).   %primero busco todas las soluciones, luego le aplico combinaciones a esa lista
+pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).   %primero buscamos todas las soluciones, luego aplicamos combinaciones a esa lista
 
 % Predicado dado combinarCelda/3
 combinarCelda(A, B, _) :- var(A), var(B).
