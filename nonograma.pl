@@ -1,27 +1,27 @@
 
 
 % Ejercicio 1
-matrizElems(C, [M]) :- length(M, C).                                 
-matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).         %para que cada elemento de la lista tenga la longitud de la columna
- 
-matriz(F, C, M) :- length(M, F), matrizElems(C, M).         %hace que M tenga la longitud de la fila pasada por parametro y despues lo hace para sus elementos con la longitud de la columna
+matrizElems(C, [M]) :- length(M, C).
+matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).   %para que cada elemento de la lista tenga la longitud de la columna
+
+matriz(F, C, M) :- length(M, F), matrizElems(C, M).  %hace que M tenga la longitud de la fila pasada por parametro y despues lo hace para sus elementos con la longitud de la columna
 
 % Ejercicio 2
-replicarRec(_, _, []). 
-replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).     %fijo el valor de cada elemento de la lista
+replicarRec(_, _, []).
+replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).  %fijo el valor de cada elemento de la lista
 
-replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).    %declaro que la matriz va a tener la longitud L, y despues hago recursion para fijar el valor de cada elemento de la lista
+replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).   %declaro que la matriz va a tener la longitud L, y despues hago recursion para fijar el valor de cada elemento de una lista
 
 % Ejercicio 3
-armarListas([], _, _, _).
-armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarListas(MS, MT, C1, C2N).       %armo las listas para cada indice de la matriz, agarro un indice y me fijo su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
+armarListas([],_, _, _).
+armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarListas(MS, MT, C1, C2N).    %armo las listas para cada indice de la matriz, agarro un indice y me fijo su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
 
-fixArmarListas(M, MT, C) :- length(M, C1), length(MT, C1), armarListas(M, MT, C, 0).      %soluciona la forma en la que se imprime la lista en armarlistas
+fixArmarListas(M, MT, C) :- length(M, C1), length(MT, C1), armarListas(M, MT, C, 0).  %soluciona la forma en la que se imprime la lista en armarListas
 
 armarMatriz(_, [], C, C).
-armarMatriz(M, [MT|MTS], C1, C2) :- fixArmarListas(M, MT, C1), C1N is C1 + 1, armarMatriz(M, MTS, C1N, C2).        %armo la matriz nueva usando fixArmarListas para cada indice y hago recursion hasta que el indice sea igual a la longitud pasada por parametro
+armarMatriz(M, [MT|MTS], C1, C2) :- fixArmarListas(M, MT, C1), C1N is C1+1, armarMatriz(M, MTS, C1N, C2).   %armo la matriz nueva usando fixArmarListas para cada indice y hago recursion hasta que el indice sea igual a la longitud pasada por parametro
 
-transponer(M, MT) :- nth0(0, M, X), length(X, C), armarMatriz(M, MT, 0, C).         %envio a un predicado auxiliar las matrices con el indice 0 y la longitud calculada de las columnas de la matriz M
+transponer(M, MT) :- nth0(0, M, X), length(X, C), armarMatriz(M, MT, 0, C).   %envio a un predicado auxiliar las matrices con el indice 0 y la longitud calculada de las columnas de la matriz M
 
 % Predicado dado armarNono/3
 armarNono(RF, RC, nono(M, RS)) :-
@@ -37,12 +37,12 @@ zipR([], [], []).
 zipR([R|RT], [L|LT], [r(R,L)|T]) :- zipR(RT, LT, T).
 
 % Ejercicio 4
-pintar(L, C, R1) :- replicar('x', C, R2), append(R2, R1, L).        %replicas x la cantidad de veces que te deje C, ya que el resultado debe pertenecer al primer subconjunto de L
+pintar(L, C, R1) :- replicar('x', C, R2), append(R2, R1, L).   %replicas x la cantidad de veces que te deje C, ya que el resultado debe pertenecer a la primer sublista de L
 
-crearEspacio(L, RL) :- length(L, N), between(0, N, X), replicar('o', X, R), append(R, RL, L).   %generas un numero entre 0 y la longitud de la lista, replicar los espacios, y el resultado es el primer subconjunto de la lista, todo para crear los posibles espacios que pueden ir antes de una restriccion
+crearEspacio(L, RL) :- length(L, N), between(0, N, X), replicar('o', X, R), append(R, RL, L).  %generas un numero entre 0 y la longitud de la lista, replicas los espacios, y el resultado es la primer sublista de la lista, todo para crear los posibles espacios que pueden ir antes de una restriccion
  
 crearFila(R, [], L) :- crearEspacio(L, L1), pintar(L1, R, L2), replicar('o', _, L2).     %en el caso base creamos el espacio, definimos las x y replicamos las 'o' para el espacio que queda   
-crearFila(R, [R2|RS], L) :- crearEspacio(L, L1), pintar(L1,R, L2), append(['o'], L3, L2), crearFila(R2, RS, L3).    %con una o mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
+crearFila(R, [R2|RS], L) :- crearEspacio(L, L1), pintar(L1,R, L2), append(['o'], L3, L2), crearFila(R2, RS, L3).     %con una o mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
 
 pintadasValidas(r([], [])).
 pintadasValidas(r([], L)) :- length(L, N), replicar('o', N, L).      %sin restricciones solo pintamos 'o'
@@ -53,15 +53,15 @@ resolverNaive(nono(_, [])).
 resolverNaive(nono(M, [R|RS])) :- pintadasValidas(R), resolverNaive(nono(M, RS)).       %resolves el nonograma usando pintadasValidas con cada restriccion
 
 % Ejercicio 6
-todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).   %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
+todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).  %tengo en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
 
 aplicarCombinar([], [], []).
-aplicarCombinar([S1|S1S], [S2|S2S], [S3|S3S]) :- combinarCelda(S1, S2, S3), aplicarCombinar(S1S, S2S, S3S).      %agarro dos soluciones y le aplico combinar en todas sus celdas
+aplicarCombinar([S1|S1S], [S2|S2S], [S3|S3S]) :- combinarCelda(S1, S2, S3), aplicarCombinar(S1S, S2S, S3S).  %agarro dos soluciones y le aplico combinar en todas sus celdas
 
 combinaciones([S], S).
-combinaciones([S1,S2|SS], RESF) :- aplicarCombinar(S1, S2, S3), combinaciones([S3|SS], RESF).       %agarro dos soluciones y uso combinarCelda para las dos, el resultado se lo aplico a las soluciones que restan, si no quedan soluciones significa que es la valida
+combinaciones([S1,S2|SS], RESF) :- aplicarCombinar(S1, S2, S3), combinaciones([S3|SS], RESF).   %agarro dos soluciones y uso combinarCelda para las dos, el resultado se lo aplico a las soluciones que restan, si no quedan soluciones significa que es la valida
 
-pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).      %primero busco todas las soluciones, luego le aplico la combinaciones a esa lista
+pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).   %primero busco todas las soluciones, luego le aplico combinaciones a esa lista
 
 % Predicado dado combinarCelda/3
 combinarCelda(A, B, _) :- var(A), var(B).
@@ -91,7 +91,7 @@ deducirVariasPasadasCont(NN, A, B) :- A =\= B, deducirVariasPasadas(NN).
 
 % Ejercicio 8
 restriccionConMenosLibres(NN, RML) :-               %usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R: 
-	NN = nono(_, RS),                               %"No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables
+	NN = nono(_, RS),                               %"No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables"
 	member(RML, RS),                                %libres N2 de RML2 sea mayor que 0 y menor a N"
 	cantidadVariablesLibres(RML, N),
 	N > 0,
@@ -138,7 +138,7 @@ resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después
 resolverDeduciendo(NN) :- setof(NN, resolverDeduciendoAux(NN), Soluciones), member(NN, Soluciones).  %elimina las soluciones repetidas.
 
 % Ejercicio 10
-solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1).    %con findall buscas todas las soluciones y las guardas en LSol, si su longitud es 1 sabemos que la solucion es unica
+solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1).  %con findall buscas todas las soluciones y las guardas en LSol, si su longitud es 1 sabemos que la solucion es unica
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              %
