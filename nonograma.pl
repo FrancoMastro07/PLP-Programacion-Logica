@@ -218,3 +218,6 @@ mostrarFila(Fila) :-
 mostrarCelda(C) :- nonvar(C), C = x, write('██').
 mostrarCelda(C) :- nonvar(C), C = o, write('░░').
 mostrarCelda(C) :- var(C), write('¿?').
+
+%	EJ 11
+tam(N, (F, C)) :- nn(N, nono(M, _)), matriz(F, C, M).
