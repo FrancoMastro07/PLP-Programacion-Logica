@@ -221,3 +221,30 @@ mostrarCelda(C) :- var(C), write('¿?').
 
 %	EJ 11
 tam(N, (F, C)) :- nn(N, nono(M, _)), matriz(F, C, M).
+
+% usamos la query nn(N, NN), solucionUnica(NN). para verificar si nonograma tiene solucion unica
+
+%Creamos este predicado para verificar si es deducible sin backtracking
+esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN, 0).
+
+% EJ 12 Reversibilidad:Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente
+
+% Probamos la funcion replicar solo instanciando Elem
+
+% ?- replicar(x,Long,Lista).
+% Long = 0,
+% Lista = [] ;
+% Long = 1,
+% Lista = [x] ;
+% Long = 2,
+% Lista = [x, x] ;
+% Long = 3,
+% Lista = [x, x, x] ;
+% Long = 4,
+% Lista = [x, x, x, x] ;
+%  		.
+%  		.
+%  		.
+
+% Como observamos ,funciona correctamente, nos brinda todas las posibles listas con todas las longitudes respectivas
+% pero como nunca llegamos al caso base esto es infinito
