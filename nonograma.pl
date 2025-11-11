@@ -143,10 +143,31 @@ solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1). 
 % Ejercicio 11
 tam(N, (F, C)) :- nn(N, nono(M, _)), matriz(F, C, M).
 
-%usamos la query nn(N, NN), solucionUnica(NN). para verificar si nonograma tiene solucion unica
+%para indicar el tamaño del nonograma se define el predicado: tam(N, (F, C)) :- nn(N, nono(M, _)), matriz(F, C, M).
+%para verificar si el nonograma N tiene solución unica usamos esta query:  nn(N, NN), solucionUnica(NN).
+esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN, 0).     %Creamos este predicado para verificar si es deducible sin backtracking
 
-%Creamos este predicado para verificar si es deducible sin backtracking
-esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN, 0).
+%Tabla
+%N          Tamaño          ¿Tiene solucion unica?       ¿Es deducible sin backtracking?
+%0           2 x 3                     Si                              Si
+%1           5 x 5                     Si                              Si
+%2           5 x 5                     Si                              Si
+%3           10 x 10                   Si                              Si
+%4           5 x 5                     Si                              Si
+%5           5 x 5                     Si                              No
+%6           5 x 5                     Si                              Si
+%7           10 x 10                   Si                              Si
+%8           10 x 10                   Si                              Si
+%9           5 x 5                     Si                              Si
+%10          5 x 5                     No                              No
+%11          10 x 10                   Si                              Si
+%12          15 x 15                   Si                              Si
+%13          11 x 5                    Si                              No
+%14          4 x 4                     Si                              No
+
+%si después de aplicar solo deducción quedan 0 variables libres entonces, se resolvió completamente con deducción pura y decimos que es deducible sin backtracking 
+%si después de aplicar solo deducción quedan variables libres entonces, necesita probar opciones con backtracking por lo tanto NO es deducible sin backtracking
+
 
 % Ejercicio 12 Reversibilidad: Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente
 
