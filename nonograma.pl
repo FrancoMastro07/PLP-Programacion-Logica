@@ -9,7 +9,7 @@ replicar(X, N, L) :- length(L, N), maplist(=(X), L).  %CORREGIDO
 
 % Ejercicio 3
 armarColumna([],_, _, _).
-armarColumna([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarColumna(MS, MT, C1, C2N). %como el indice de las filas de la transpuesta coindice con el de las columnas de la matriz original, 
+armarColumna([M|MS], MT, IndiceF, IndiceC) :- nth0(IndiceF, M, X1), nth0(IndiceC, MT, X1), IndiceCN is IndiceC+1, armarColumna(MS, MT, IndiceF, IndiceCN). %como el indice de las filas de la transpuesta coindice con el de las columnas de la matriz original, 
 														                                                           %podemos iterar ahora por dentro de cada columna de la transpuesta, y declarar en que indice de la columna se va a copiar cada valor
 
 armarMatriz(_, [], FilasT, FilasT).
