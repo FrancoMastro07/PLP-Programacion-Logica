@@ -1,7 +1,7 @@
 
 
 % Ejercicio 1
-matrizElems(C, M) :- length(M, C).   %CORREGIDO, fija la longitud de cada elementos de la lista
+matrizElems(C, M) :- length(M, C).   
 matriz(F, C, M) :- length(M, F), maplist(matrizElems(C), M).      %CORREGIDO
 
 % Ejercicio 2
@@ -41,7 +41,7 @@ crearFila([], R, L) :- crearEspacio(L, L1), pintar(L1, R, L2), replicar('o', _, 
 crearFila([R2|RS], R, L) :- crearEspacio(L, L1), pintar(L1, R, L2), append(['o'], L3, L2), crearFila(RS, R2, L3).     %con una o mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
 
 pintadasValidas(r([], L)) :- length(L, N), replicar('o', N, L).      %sin restricciones solo pintamos 'o'
-pintadasValidas(r([R|RS], L)) :- crearFila(RS, R, L).           %CORREGIDO: con 1 o mas restricciones llamamos a crearFila
+pintadasValidas(r([R|RS], L)) :- crearFila(RS, R, L).           %CORREGIDO
 
 % Ejercicio 5
 resolverNaive(nono(_, RS)) :- maplist(pintadasValidas, RS).    %CORREGIDO
