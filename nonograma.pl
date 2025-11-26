@@ -1,27 +1,22 @@
 
 
 % Ejercicio 1
-matrizElems(C, [M]) :- length(M, C).
-matrizElems(C, [M|MS]) :- length(M, C), matrizElems(C, MS).   %para que cada elemento de la lista tenga la longitud de la columna
-
-matriz(F, C, M) :- length(M, F), matrizElems(C, M).  %hace que M tenga la longitud de la fila pasada por parametro y despues lo hace para sus elementos con la longitud de la columna
+matrizElems(C, M) :- length(M, C).   %CORREGIDO, fija la longitud de cada elementos de la lista
+matriz(F, C, M) :- length(M, F), maplist(matrizElems(C), M).      %CORREGIDO
 
 % Ejercicio 2
-replicarRec(_, _, []).
-replicarRec(L, N, [L|LS]) :- replicarRec(L, N, LS).  %fijamos el valor de cada elemento de la lista
-
-replicar(X, N, L) :- length(L, N), replicarRec(X, N, L).   %declaramos que la matriz va a tener la longitud N, y despues hacemos recursion para fijar el valor de cada elemento de una lista
+replicar(X, N, L) :- length(L, N), maplist(=(X), L).  %CORREGIDO
 
 % Ejercicio 3
-armarListas([],_, _, _).
-armarListas([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarListas(MS, MT, C1, C2N).    %armamos las listas para cada indice de la matriz, agarramos un indice y fijamos su elemento en cada lista de la matriz original, para despues agregarlo a una nueva lista
+armarColumna([],_, _, _).
+armarColumna([M|MS], MT, C1, C2) :- nth0(C1, M, X1), nth0(C2, MT, X1), C2N is C2+1, armarColumna(MS, MT, C1, C2N). %como el indice de las filas de la transpuesta coindice con el de las columnas de la matriz original, 
+														                                                           %podemos iterar ahora por dentro de cada columna de la transpuesta, y declarar en que indice de la columna se va a copiar cada valor
 
-fixArmarListas(M, MT, C) :- length(M, C1), length(MT, C1), armarListas(M, MT, C, 0).  %soluciona la forma en la que se imprime la lista en armarListas
+armarMatriz(_, [], FilasT, FilasT).
+armarMatriz(M, [MT|MTS], Indice, FilasT) :- armarColumna(M, MT, Indice, 0), IndiceN is Indice+1, armarMatriz(M, MTS, IndiceN, FilasT). %iteramos por todas las filas, usando armarColumna para declarar como se arman las columnas de la transpuesta, 
+																																		%y le enviamos el 0 para poder iterar dentro de cada columna
 
-armarMatriz(_, [], C, C).
-armarMatriz(M, [MT|MTS], C1, C2) :- fixArmarListas(M, MT, C1), C1N is C1+1, armarMatriz(M, MTS, C1N, C2).   %armamos la matriz nueva usando fixArmarListas para cada indice y hacemos recursion hasta que el indice sea igual a la longitud pasada por parametro
-
-transponer(M, MT) :- nth0(0, M, X), length(X, C), armarMatriz(M, MT, 0, C).   %enviamos a un predicado auxiliar las matrices con el indice 0 y la longitud calculada de las columnas de la matriz M
+transponer(M, MT) :- matriz(Filas, Columnas, M), matriz(Columnas, Filas, MT), armarMatriz(M, MT, 0, Columnas). %CORREGIDO: a armarMatriz le enviamos la cantidad de filas de la matriz transpuesta (columnas de la original), y el 0 para que puede iterar por toda la fila
 
 % Predicado dado armarNono/3
 armarNono(RF, RC, nono(M, RS)) :-
@@ -49,19 +44,17 @@ pintadasValidas(r([], L)) :- length(L, N), replicar('o', N, L).      %sin restri
 pintadasValidas(r([R|RS], L)) :- crearFila(R, RS, L).           %con 1 o mas restricciones llamamos a crearFila
 
 % Ejercicio 5
-resolverNaive(nono(_, [])).
-resolverNaive(nono(M, [R|RS])) :- pintadasValidas(R), resolverNaive(nono(M, RS)).       %resolves el nonograma usando pintadasValidas con cada restriccion
+resolverNaive(nono(_, RS)) :- maplist(pintadasValidas, RS).    %CORREGIDO
 
 % Ejercicio 6
 todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).  %tenemos en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
 
-aplicarCombinar([], [], []).
-aplicarCombinar([S1|S1S], [S2|S2S], [S3|S3S]) :- combinarCelda(S1, S2, S3), aplicarCombinar(S1S, S2S, S3S).  %agarramos dos soluciones y aplicamos combinar en todas sus celdas
+aplicarCombinar(S1, S2, S3) :- maplist(combinarCelda, S1, S2, S3).  %CORREGIDO
 
 combinaciones([S], S).
 combinaciones([S1,S2|SS], RESF) :- aplicarCombinar(S1, S2, S3), combinaciones([S3|SS], RESF).   %agarramos dos soluciones y usamos combinarCelda para las dos, el resultado se lo aplicamos a las soluciones que restan, si no quedan soluciones significa que es la valida
 
-pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).   %primero buscamos todas las soluciones, luego aplicamos combinaciones a esa lista
+pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).   %CORREGIDO
 
 % Predicado dado combinarCelda/3
 combinarCelda(A, B, _) :- var(A), var(B).
@@ -71,8 +64,7 @@ combinarCelda(A, B, A) :- nonvar(A), nonvar(B), A = B.
 combinarCelda(A, B, _) :- nonvar(A), nonvar(B), A \== B.
 
 % Ejercicio 7
-deducir1Pasada(nono(_,[])).
-deducir1Pasada(nono(M,[r(R,L)|RS])) :- pintarObligatorias(r(R,L)), deducir1Pasada(nono(M,RS)).     %aplicas pintarObligatorias a cada restriccion
+deducir1Pasada(nono(_,RS)) :- maplist(pintarObligatorias, RS).     %CORREGIDO, basta con pintar las celdas obligatorias, para cada restriccion
 
 % Predicado dado
 cantidadVariablesLibres(T, N) :- term_variables(T, LV), length(LV, N).
@@ -124,7 +116,7 @@ resolverDeduciendoAux(NN) :-                  %resuelve el NN.
 	N = 0.
 
 resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver
-	NN = nono(M, RS),
+	NN = nono(_, _),
 	deducirVariasPasadas(NN), 
 	cantidadVariablesLibres(NN, N),
 	N \= 0,
