@@ -12,7 +12,6 @@ armarColumna([],_, _, _).
 armarColumna([M|MS], MT, IndiceF, IndiceC) :- nth0(IndiceF, M, X1), nth0(IndiceC, MT, X1), IndiceCN is IndiceC+1, armarColumna(MS, MT, IndiceF, IndiceCN). %como el indice de las filas de la transpuesta coindice con el de las columnas de la matriz original, 
 														                                                           %podemos iterar ahora por dentro de cada columna de la transpuesta y la original, y declarar en que indice de la columna se va a copiar cada valor
 
-
 armarMatriz(_, [], FilasT, FilasT).
 armarMatriz(M, [MT|MTS], Indice, FilasT) :- armarColumna(M, MT, Indice, 0), IndiceN is Indice+1, armarMatriz(M, MTS, IndiceN, FilasT). %iteramos por todas las filas, usando armarColumna para declarar como se arman las columnas de la transpuesta, 
 																																		%y le enviamos el 0 para poder iterar dentro de cada columna
@@ -49,10 +48,8 @@ resolverNaive(nono(_, RS)) :- maplist(pintadasValidas, RS).    %CORREGIDO
 % Ejercicio 6
 todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).  %tenemos en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
 
-aplicarCombinar(S1, S2, S3) :- maplist(combinarCelda, S1, S2, S3).  %CORREGIDO
-
 combinaciones([S], S).
-combinaciones([S1,S2|SS], RESF) :- aplicarCombinar(S1, S2, S3), combinaciones([S3|SS], RESF).   %agarramos dos soluciones y usamos combinarCelda para las dos, el resultado se lo aplicamos a las soluciones que restan, si no quedan soluciones significa que es la valida
+combinaciones([S1,S2|SS], RESF) :- maplist(combinarCelda, S1, S2, S3), combinaciones([S3|SS], RESF).   %CORREGIDO: agarramos dos soluciones y usamos combinarCelda para las dos, el resultado se lo aplicamos a las soluciones que restan, si no quedan soluciones significa que es la valida
 
 pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).   %CORREGIDO
 
@@ -161,9 +158,11 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 %si después de aplicar solo deducción quedan variables libres entonces, necesita probar opciones con backtracking por lo tanto NO es deducible sin backtracking
 
 
-% Ejercicio 12 Reversibilidad: Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente
+% Ejercicio 12 Reversibilidad: Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente. 
+% Nombramos al segundo argumento de replicar como N. En nuestra implementación de replicar, usamos el predicado reversible length(L, N), siendo N el segundo parametro de replicar y L el tercero, el cual no nos genera problemas de reversibilidad, ya que length funciona con N instanciada o no, lo mismo con L.
+% Por otro lado tambien usamos maplist(=(Elem), Lista), el cual unifica cada elemento de la lista pasada como tercer parametro de replicar, con el primer parametro de replicar. En este caso, no modifica la reversibilidad del segundo parametro ya que no se está usando. 
 
-%probamos la funcion replicar solo instanciando Elem
+%probamos el predicado replicar solo instanciando Elem
 
 %?- replicar(x,Long,Lista).
 %Long = 0,
@@ -180,8 +179,25 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 %  		.
 %  		.
 
-%como observamos, funciona correctamente, nos brinda todas las posibles listas con todas las longitudes respectivas
-%pero como nunca llegamos al caso base esto es infinito
+%probamos con Long sin instanciar y Lista instanciada
+
+%?- replicar(x, Long, [x,x,x]).
+%Long = 3.
+
+%probamos con Long instanciada y Lista sin instanciar
+
+%?- replicar(x, 3, Lista).
+%Lista = [x, x, x].
+
+%probamos con Long instanciada y Lista instanciada
+
+%?- replicar(x, 3, [x,x,x]).
+%true.
+
+
+%como observamos, funciona correctamente, nos brinda todas las posibles listas con todas las longitudes respectivas.
+%no es necesario probar con Elem instanciado o sin instanciar, ya que de las dos maneras va a aparecer en la lista.
+%Habiendo analizado nuestro codigo y las consultas respectivas, podemos concluir que nuestra implementación de replicar es reversible en el segundo argumento.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              %
