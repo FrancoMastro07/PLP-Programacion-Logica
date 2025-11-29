@@ -162,7 +162,7 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 % Nombramos al segundo argumento de replicar como N. En nuestra implementación de replicar, usamos el predicado "reversible" length(L, N), siendo N el segundo parametro de replicar y L el tercero, el cual no nos genera problemas de reversibilidad, ya que N va a ser deducida apartir de L usando length.
 % Si L está instanciada, N representa su longitud.
 % Si L no está instancida, se buscarán todos los resultados posibles tales que, N sea su longitud. Teniendo N un dominio desde 0 hasta +infinito, teniendo en cuenta que N no esta instanciado.
-% Por otro lado tambien usamos maplist(=(Elem), Lista), el cual unifica cada elemento de la lista pasada como tercer parametro de replicar, con el primer parametro de replicar. En este caso, no modifica la reversibilidad del segundo parametro ya que no se está usando. 
+% Por otro lado tambien usamos maplist(=(Elem), Lista), el cual unifica cada elemento de la lista pasada como tercer parametro de replicar, con el primer parametro de replicar. En este caso, no modifica la reversibilidad del segundo parametro ya que maplist solo modifica la forma de Lista, y no utiliza directamente el parametro N. 
 
 %probamos el predicado replicar solo instanciando Elem
 
