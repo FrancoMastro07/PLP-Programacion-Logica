@@ -34,7 +34,7 @@ zipR([R|RT], [L|LT], [r(R,L)|T]) :- zipR(RT, LT, T).
 % Ejercicio 4
 pintar(L, C, R1) :- replicar('x', C, R2), append(R2, R1, L).   %CORREGIDO: replicas x la cantidad de veces que te deje C, declarando que la lista resultante R2 se concatena con R1 para formar L
 
-crearEspacio(L, RL) :- length(L, N), between(0, N, X), replicar('o', X, R), append(R, RL, L).  %generas un numero entre 0 y la longitud de la lista, replicas los espacios, y el resultado es la primer sublista de la lista, todo para crear los posibles espacios que pueden ir antes de una restriccion
+crearEspacio(L, RL) :- length(L, N), between(0, N, X), replicar('o', X, R), append(R, RL, L).  %creamos los posibles espacios que pueden ir antes de una restriccion
  
 crearFila([], R, L) :- crearEspacio(L, L1), pintar(L1, R, L2), replicar('o', _, L2).     %en el caso base creamos el espacio, definimos las x y replicamos las 'o' para el espacio que queda   
 crearFila([R2|RS], R, L) :- crearEspacio(L, L1), pintar(L1, R, L2), append(['o'], L3, L2), crearFila(RS, R2, L3).     %con una o mas de una restriccion, creamos el espacio, definimos las x, añadimimos un espacio 'o' y seguimos con el resto de restricciones
