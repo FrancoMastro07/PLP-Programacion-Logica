@@ -89,7 +89,7 @@ restriccionConMenosLibres(nono(_, RS), RML) :-               %CORREGIDO: usamos 
 	not((member(RML2, RS), (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
 
 % Ejercicio 9
-resolverDeduciendo(NN) :-          %CORREGIDO: caso base: Resuelto si deducirVariasPasadas no deja variables libres. Se cortan las soluciones repetidas
+resolverDeduciendo(NN) :-          %CORREGIDO: caso base: Resuelto si deducirVariasPasadas no deja variables libres
 	deducirVariasPasadas(NN),
 	NN = nono(M, _),
 	cantidadVariablesLibres(M, 0), !.
