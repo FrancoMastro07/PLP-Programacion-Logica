@@ -82,25 +82,22 @@ deducirVariasPasadasCont(_, A, A). % Si VI = VF entonces no hubo más cambios y 
 deducirVariasPasadasCont(NN, A, B) :- A =\= B, deducirVariasPasadas(NN).
 
 % Ejercicio 8
-restriccionConMenosLibres(nono(_, RS), RML) :-               %usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R:                                
+restriccionConMenosLibres(nono(_, RS), RML) :-               %CORREGIDO: usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R:                                
 	member(RML, RS),                                %"No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables"
 	cantidadVariablesLibres(RML, N),				%libres N2 de RML2 sea mayor que 0 y menor a N"
 	N > 0,
 	not((member(RML2, RS), (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
 
 % Ejercicio 9
-resolverDeduciendo(NN) :- % Caso base: Resuelto si deducirVariasPasadas no deja variables libres. Se cortan las soluciones repetidas.
-    deducirVariasPasadas(NN),
-    NN = nono(M, _),
-    cantidadVariablesLibres(M, 0),
-    !.
-
-resolverDeduciendo(NN) :- % Paso recursivo: Se toma la restricción con menos variables libres y se corta temprano.
-    restriccionConMenosLibres(NN, RML),
-    !, 
-    pintadasValidas(RML), % Se prueban las pintadas válidas para esa restricción y se vuelve a deducir con deducirVariasPasadas.
-    deducirVariasPasadas(NN), 
-    resolverDeduciendo(NN).
+resolverDeduciendo(NN) :-          %CORREGIDO: caso base: Resuelto si deducirVariasPasadas no deja variables libres. Se cortan las soluciones repetidas
+	deducirVariasPasadas(NN),
+	NN = nono(M, _),
+	cantidadVariablesLibres(M, 0), !.
+resolverDeduciendo(NN) :-              %CORREGIDO: paso recursivo: Se toma la restriccion con menos variables libres y se corta temprano
+	restriccionConMenosLibres(NN, RML), !,
+	pintadasValidas(RML),          %se prueban las pintadas validas para esa restriccion y se vuelve a deducir con deducirVariasPasadas
+	deducirVariasPasadas(NN),
+	resolverDeduciendo(NN).
 	
 % Ejercicio 10
 solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1).  
@@ -134,7 +131,7 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 %si después de aplicar solo deducción quedan variables libres entonces, necesita probar opciones con backtracking por lo tanto NO es deducible sin backtracking
 
 
-% Ejercicio 12 Reversibilidad: Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente. 
+% Ejercicio 12 Reversibilidad (CORREGIDO): Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente. 
 %En nuestra implementación de replicar, usamos el predicado "reversible" length(L, N), siendo N el segundo argumento de replicar y L el tercero, el cual no nos genera problemas de reversibilidad, ya que:
 %Si L está instanciada, N representa su longitud.
 %Si L no está instancida y N si, genera una lista con longitud N.
