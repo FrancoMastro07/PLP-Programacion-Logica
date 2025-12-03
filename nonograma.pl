@@ -89,39 +89,19 @@ restriccionConMenosLibres(nono(_, RS), RML) :-               %usamos el member p
 	not((member(RML2, RS), (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
 
 % Ejercicio 9
-restriccionesAfectadas(nono(M, RS), R, RC) :-          %dada una R devuelve RF o RC dependendo si R afecta a las filas o a las columnas
-	length(M, N),
-	length(RF, N),
-	append(RF, RC, RS),
-	member(R, RF).               %si es una fila, afecta a las columnas
+resolverDeduciendo(NN) :- % Caso base: Resuelto si deducirVariasPasadas no deja variables libres. Se cortan las soluciones repetidas.
+    deducirVariasPasadas(NN),
+    NN = nono(M, _),
+    cantidadVariablesLibres(M, 0),
+    !.
 
-restriccionesAfectadas(nono(M, RS), R, RF) :-
-	length(M, N),
-	length(RF, N),
-	append(RF, RC, RS),
-	member(R, RC).              %si es una columna, afecta a las filas
-
-restrTieneSol(R) :- pintadasValidas(R), !.        %devuelve True si R tiene por lo menos una pintada válida
-
-comprobarConsistencia(nono(M, RS), R) :-              %devuelve True si todas las restricciones afectadas por R tienen al menos una solución posible
-    restriccionesAfectadas(nono(M, RS), R, RAfectadas),
-	not((member(R2, RAfectadas), not(restrTieneSol(R2)))). %"No existe R2 que pertenezca a RAfectadas tal que R2 no tenga solución"
-
-resolverDeduciendoAux(NN) :-                  %resuelve el NN.
-	deducirVariasPasadas(NN),              %caso base: NN no tiene celdas no instanciadas
-	cantidadVariablesLibres(NN, 0).
-
-resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver
-	deducirVariasPasadas(NN), 
-	restriccionConMenosLibres(NN, RML),
-	!,
-	pintadasValidas(RML),
-	comprobarConsistencia(NN, RML),
-	deducirVariasPasadas(NN),
-	resolverDeduciendoAux(NN).
-
-resolverDeduciendo(NN) :- setof(NN, resolverDeduciendoAux(NN), Soluciones), member(NN, Soluciones).  %elimina las soluciones repetidas.
-
+resolverDeduciendo(NN) :- % Paso recursivo: Se toma la restricción con menos variables libres y se corta temprano.
+    restriccionConMenosLibres(NN, RML),
+    !, 
+    pintadasValidas(RML), % Se prueban las pintadas válidas para esa restricción y se vuelve a deducir con deducirVariasPasadas.
+    deducirVariasPasadas(NN), 
+    resolverDeduciendo(NN).
+	
 % Ejercicio 10
 solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1).  
 
