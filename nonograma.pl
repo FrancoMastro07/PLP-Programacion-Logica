@@ -94,9 +94,9 @@ resolverDeduciendo(NN) :-          %CORREGIDO: caso base: Resuelto si deducirVar
 	NN = nono(M, _),
 	cantidadVariablesLibres(M, 0), !.
 resolverDeduciendo(NN) :-              %CORREGIDO: caso recursivo
-	restriccionConMenosLibres(NN, RML), !,
-	pintadasValidas(RML),          %se prueban las pintadas validas para esa restriccion y se vuelve a deducir con deducirVariasPasadas
 	deducirVariasPasadas(NN),
+	restriccionConMenosLibres(NN, RML), !,
+	pintadasValidas(RML),          %se prueban las pintadas validas para esa restriccion y se vuelve a deducir con recursion
 	resolverDeduciendo(NN).
 	
 % Ejercicio 10
