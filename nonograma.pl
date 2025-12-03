@@ -82,27 +82,24 @@ deducirVariasPasadasCont(_, A, A). % Si VI = VF entonces no hubo más cambios y 
 deducirVariasPasadasCont(NN, A, B) :- A =\= B, deducirVariasPasadas(NN).
 
 % Ejercicio 8
-restriccionConMenosLibres(NN, RML) :-               %usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R: 
-	NN = nono(_, RS),                               %"No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables"
-	member(RML, RS),                                %libres N2 de RML2 sea mayor que 0 y menor a N"
-	cantidadVariablesLibres(RML, N),
+restriccionConMenosLibres(nono(_, RS), RML) :-               %usamos el member para que revise todas las restricciónes dentro de NN y el not para verificar lo siguiente para cada R:                                
+	member(RML, RS),                                %"No existe otra restricción RML2 (distinta a RML) que pertenezca a RS tal que la cantidad de variables"
+	cantidadVariablesLibres(RML, N),				%libres N2 de RML2 sea mayor que 0 y menor a N"
 	N > 0,
-	not((member(RML2, RS), RML2 \= RML, (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
+	not((member(RML2, RS), (cantidadVariablesLibres(RML2, N2), N2 > 0, N2 < N))). 
 
 % Ejercicio 9
-restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-          %dada una R devuelve RF o RC dependendo si R afecta a las filas o a las columnas
+restriccionesAfectadas(nono(M, RS), R, RC) :-          %dada una R devuelve RF o RC dependendo si R afecta a las filas o a las columnas
 	length(M, N),
 	length(RF, N),
 	append(RF, RC, RS),
-	member(R, RF),               %si es una fila, afecta a las columnas
-	RAfectadas = RC.
+	member(R, RF).               %si es una fila, afecta a las columnas
 
-restriccionesAfectadas(nono(M, RS), R, RAfectadas) :-
+restriccionesAfectadas(nono(M, RS), R, RF) :-
 	length(M, N),
 	length(RF, N),
 	append(RF, RC, RS),
-	member(R, RC),              %si es una columna, afecta a las filas
-	RAfectadas = RF.
+	member(R, RC).              %si es una columna, afecta a las filas
 
 restrTieneSol(R) :- pintadasValidas(R), !.        %devuelve True si R tiene por lo menos una pintada válida
 
@@ -112,17 +109,13 @@ comprobarConsistencia(nono(M, RS), R) :-              %devuelve True si todas la
 
 resolverDeduciendoAux(NN) :-                  %resuelve el NN.
 	deducirVariasPasadas(NN),              %caso base: NN no tiene celdas no instanciadas
-	cantidadVariablesLibres(NN, N),
-	N = 0.
+	cantidadVariablesLibres(NN, 0).
 
 resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después de confirmar su viabilidad, se unifica al NN y se vuelve a resolver
-	NN = nono(_, _),
 	deducirVariasPasadas(NN), 
-	cantidadVariablesLibres(NN, N),
-	N \= 0,
-	restriccionConMenosLibres(NN, RML), !,
-	RML = (r(Restr, Celdas)),
-	pintadasValidas(r(Restr, Celdas)),
+	restriccionConMenosLibres(NN, RML),
+	!,
+	pintadasValidas(RML),
 	comprobarConsistencia(NN, RML),
 	deducirVariasPasadas(NN),
 	resolverDeduciendoAux(NN).
