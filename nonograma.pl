@@ -2,10 +2,13 @@
 
 % Ejercicio 1
 matrizElems(C, M) :- length(M, C).   
+
 matriz(F, C, M) :- length(M, F), maplist(matrizElems(C), M).      %CORREGIDO
 
 % Ejercicio 2
-replicar(X, N, L) :- length(L, N), maplist(=(X), L).  %CORREGIDO
+replicarAux(X, X).
+
+replicar(X, N, L) :- length(L, N), maplist(replicarAux(X), L).  %CORREGIDO
 
 % Ejercicio 3
 armarColumna([],_, _, _).
@@ -46,10 +49,10 @@ pintadasValidas(r([R|RS], L)) :- crearFila(RS, R, L).           %CORREGIDO
 resolverNaive(nono(_, RS)) :- maplist(pintadasValidas, RS).    %CORREGIDO
 
 % Ejercicio 6
-todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).  %tenemos en LSol todas las soluciones posibles de aplicar pintadasValidas a la restriccion
+todasLasSoluciones(r(R, L), LSol) :- findall(L, pintadasValidas(r(R, L)), LSol).  
 
 combinaciones([S], S).
-combinaciones([S1,S2|SS], RESF) :- maplist(combinarCelda, S1, S2, S3), combinaciones([S3|SS], RESF).   %CORREGIDO: agarramos dos soluciones y usamos combinarCelda para las dos, el resultado se lo aplicamos a las soluciones que restan, si no quedan soluciones significa que es la valida
+combinaciones([S1,S2|SS], RESF) :- maplist(combinarCelda, S1, S2, S3), combinaciones([S3|SS], RESF).   %CORREGIDO
 
 pintarObligatorias(r(R, L)) :- todasLasSoluciones(r(R, L), LSol), combinaciones(LSol, L).   %CORREGIDO
 
@@ -61,7 +64,7 @@ combinarCelda(A, B, A) :- nonvar(A), nonvar(B), A = B.
 combinarCelda(A, B, _) :- nonvar(A), nonvar(B), A \== B.
 
 % Ejercicio 7
-deducir1Pasada(nono(_,RS)) :- maplist(pintarObligatorias, RS).     %CORREGIDO, basta con pintar las celdas obligatorias, para cada restriccion
+deducir1Pasada(nono(_,RS)) :- maplist(pintarObligatorias, RS).     %CORREGIDO
 
 % Predicado dado
 cantidadVariablesLibres(T, N) :- term_variables(T, LV), length(LV, N).
@@ -127,7 +130,7 @@ resolverDeduciendoAux(NN) :-         %caso recursivo: Se elije una RML. Después
 resolverDeduciendo(NN) :- setof(NN, resolverDeduciendoAux(NN), Soluciones), member(NN, Soluciones).  %elimina las soluciones repetidas.
 
 % Ejercicio 10
-solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1).  %si la longitud de LSol es 1 sabemos que la solucion es unica
+solucionUnica(NN) :- findall(_, resolverDeduciendo(NN), LSol), length(LSol, 1).  
 
 % Ejercicio 11
 tam(N, (F, C)) :- nn(N, nono(M, _)), matriz(F, C, M).
@@ -159,10 +162,11 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 
 
 % Ejercicio 12 Reversibilidad: Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente. 
-% En nuestra implementación de replicar, usamos el predicado "reversible" length(L, N), siendo N el segundo argumento de replicar y L el tercero, el cual no nos genera problemas de reversibilidad, ya que N va a ser deducida apartir de L usando length.
-% Si L está instanciada, N representa su longitud.
-% Si L no está instancida, se buscarán todos los resultados posibles tales que, N sea su longitud. Teniendo N un dominio desde 0 hasta +infinito, teniendo en cuenta que N no esta instanciado.
-% Por otro lado tambien usamos maplist(=(Elem), Lista), el cual unifica cada elemento de la lista pasada como tercer argumento de replicar, con el primer argumento de replicar. En este caso, no modifica la reversibilidad del segundo argumento ya que maplist solo modifica la forma de Lista, y no utiliza directamente el argumento N. 
+%En nuestra implementación de replicar, usamos el predicado "reversible" length(L, N), siendo N el segundo argumento de replicar y L el tercero, el cual no nos genera problemas de reversibilidad, ya que N va a ser deducida apartir de L usando length.
+%Si L está instanciada, N representa su longitud.
+%Si L no está instancida y N si, genera una lista con longitud N.
+%Si L y N no están instanciadas, genera infinitas soluciones compatibles, pero no afecta la reversibilidad.
+%Por otro lado tambien usamos maplist(replicarAux(Elem), Lista), el cual unifica cada elemento de la lista pasada como tercer argumento de replicar, con el primer argumento de replicar. En este caso, no modifica la reversibilidad del segundo argumento ya que maplist solo modifica la forma de Lista, y no utiliza directamente el argumento N. 
 
 %probamos el predicado replicar solo instanciando Elem
 
@@ -198,7 +202,7 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 
 
 %como observamos, funciona correctamente, nos brinda todas las posibles listas con todas las longitudes respectivas.
-%no es necesario probar con Elem instanciado o sin instanciar, ya que de las dos maneras va a aparecer en la lista.
+%no es necesario probar con Elem instanciado o sin instanciar, ya que de las dos maneras va a aparecer en la lista, unificado o no.
 %Habiendo analizado nuestro codigo y las consultas respectivas, podemos concluir que nuestra implementación de replicar es reversible en el segundo argumento.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
