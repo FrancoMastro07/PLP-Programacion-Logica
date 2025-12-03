@@ -162,7 +162,7 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 
 
 % Ejercicio 12 Reversibilidad: Concretamente analizar si replicar(+Elem,-N,-Lista) funciona correctamente. 
-%En nuestra implementación de replicar, usamos el predicado "reversible" length(L, N), siendo N el segundo argumento de replicar y L el tercero, el cual no nos genera problemas de reversibilidad, ya que N va a ser deducida apartir de L usando length.
+%En nuestra implementación de replicar, usamos el predicado "reversible" length(L, N), siendo N el segundo argumento de replicar y L el tercero, el cual no nos genera problemas de reversibilidad, ya que:
 %Si L está instanciada, N representa su longitud.
 %Si L no está instancida y N si, genera una lista con longitud N.
 %Si L y N no están instanciadas, genera infinitas soluciones compatibles, pero no afecta la reversibilidad.
