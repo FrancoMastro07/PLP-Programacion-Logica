@@ -166,7 +166,7 @@ esDeducible(N) :- nn(N, NN), deducirVariasPasadas(NN),cantidadVariablesLibres(NN
 %Si L está instanciada, N representa su longitud.
 %Si L no está instancida y N si, genera una lista con longitud N.
 %Si L y N no están instanciadas, genera infinitas soluciones compatibles, pero no afecta la reversibilidad.
-%Por otro lado tambien usamos maplist(replicarAux(Elem), Lista), el cual unifica cada elemento de la lista pasada como tercer argumento de replicar, con el primer argumento de replicar. En este caso, no modifica la reversibilidad del segundo argumento ya que maplist solo modifica la forma de Lista, y no utiliza directamente el argumento N. 
+%Por otro lado tambien usamos maplist(replicarAux(Elem), Lista), el cual unifica cada elemento de la lista pasada como tercer argumento de replicar, con el primer argumento de replicar. En este caso, no modifica la reversibilidad del segundo argumento ya que maplist solo restringe el contenido de Lista, y no utiliza directamente el argumento N. 
 
 %probamos el predicado replicar solo instanciando Elem
 
